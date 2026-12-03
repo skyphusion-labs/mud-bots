@@ -52,9 +52,13 @@ jobs:
 
       - name: Verify package version matches release tag
         if: github.event_name == 'release'
+        # Route the tag through env, not into the script body, so a tag with
+        # shell metacharacters cannot inject into a job that holds id-token: write.
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           set -euo pipefail
-          tag="${{ github.event.release.tag_name }}"
+          tag="$RELEASE_TAG"
           tag="${tag#v}"
           pkg="$(node -p "require('./package.json').version")"
           if [ "$tag" != "$pkg" ]; then
@@ -105,4 +109,14 @@ jobs:
             echo "::error::trust probe refused to publish a new version of ${pkg}" >&2
             exit 1
           fi
-          npm publish --access public --provenance
+          # Never let an older or prerelease version take the latest dist-tag.
+          # Only a version above the current latest publishes as latest.
+          dist_tag=latest
+          cur_latest="$(npm view "$pkg" dist-tags.latest 2>/dev/null || true)"
+          if [ "${ver#*-}" != "$ver" ]; then
+            dist_tag=next
+          elif [ -n "$cur_latest" ] && [ "$(printf '%s\n%s\n' "$cur_latest" "$ver" | sort -V | tail -n 1)" != "$ver" ]; then
+            dist_tag=backport
+          fi
+          echo "Publishing ${pkg}@${ver} under dist-tag ${dist_tag} (current latest: ${cur_latest:-none})"
+          npm publish --access public --provenance --tag "$dist_tag"
