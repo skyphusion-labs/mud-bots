@@ -1,12 +1,21 @@
-## [1.2.2] - 2026-07-21
-
-### Changed
-- Release sync bump (2026-07-21). No functional changes in this tag.
-
 # Changelog
 
 All notable changes to the Hollow Grid bot (`hollow-grid/bot.mjs`) and its container
 image (`ghcr.io/skyphusion-labs/mud-bots-hg`).
+
+## [1.2.3] - 2026-12-02
+
+### Fixed
+- Six Hollow Grid bot correctness fixes (#68, #69, #71, #74, #75, #76; PR #85).
+
+### Changed
+- CI: the release workflow takes the release tag through the environment and never moves the npm `latest` dist-tag for an older version (#98).
+- CI: the coverage job runs the real test suite (fc#2279, #90); the CodeQL js-ts leg drops unneeded setup steps (#61); the audit workflow uses the org secret.
+
+## [1.2.2] - 2026-07-21
+
+### Changed
+- Release sync bump (2026-07-21). No functional changes in this tag.
 
 ## [1.2.1] - 2026-07-15
 
