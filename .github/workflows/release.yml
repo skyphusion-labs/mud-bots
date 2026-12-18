@@ -22,6 +22,8 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
